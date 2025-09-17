@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Game Memori Kartu - BY BIMO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            touch-action: manipulation;
+            overflow-x: hidden;
+        }
+        
+        .brand {
+            text-align: center;
+            margin-bottom: 15px;
+            width: 100%;
+            position: relative;
+        }
+        
+        .brand h1 {
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+        }
+        
+        .brand .by {
+            color: #fdbb2d;
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            letter-spacing: 3px;
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            transform: rotate(15deg);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 3px 10px;
+            border-radius: 5px;
+        }
+        
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 500px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        .info-item {
+            text-align: center;
+            font-weight: bold;
+            flex: 1;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: #777;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.8rem;
+            color: #1a2a6c;
+            font-weight: 800;
+        }
+        
+        .game-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-gap: 12px;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 25px;
+        }
+        
+        .card {
+            aspect-ratio: 3/4;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            perspective: 1000px;
+        }
+        
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card.matched .card-front {
+            background: linear-gradient(45deg, #1a2a6c, #fdbb2d);
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .card-front {
+            background: linear-gradient(45deg, #1a2a6c, #b21f1f);
+            transform: rotateY(180deg);
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .card-back {
+            background: linear-gradient(45deg, #1a2a6c, #fdbb2d);
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .card-back::after {
+            content: "";
+            position: absolute;
+            width: 70%;
+            height: 70%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50%" y="50%" font-size="60" text-anchor="middle" dominant-baseline="middle" fill="white">BY BIMO</text></svg>') no-repeat center;
+            background-size: contain;
+            opacity: 0.7;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .win-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+        
+        .win-message.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .win-content {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 90%;
+            width: 350px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 2px solid #fdbb2d;
+        }
+        
+        .win-content h2 {
+            margin-bottom: 15px;
+            color: #fdbb2d;
+            font-size: 2rem;
+        }
+        
+        .win-content p {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .difficulty {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .difficulty-btn {
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .difficulty-btn.active {
+            background: #fdbb2d;
+            color: #1a2a6c;
+        }
+        
+        @media (max-width: 500px) {
+            .game-container {
+                grid-gap: 8px;
+            }
+            
+            .brand h1 {
+                font-size: 2rem;
+            }
+            
+            .brand .by {
+                font-size: 1rem;
+                position: relative;
+                display: block;
+                transform: none;
+                margin-top: -5px;
+                margin-bottom: 10px;
+            }
+            
+            .info-panel {
+                padding: 12px 15px;
+            }
+            
+            .info-value {
+                font-size: 1.5rem;
+            }
+            
+            button {
+                padding: 12px 20px;
+                font-size: 0.9rem;
+            }
+            
+            .card-front {
+                font-size: 1.8rem;
+            }
+        }
+        
+        .footer {
+            color: white;
+            text-align: center;
+            margin-top: auto;
+            padding: 15px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        /* Animasi kemenangan */
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .celebrate {
+            animation: celebrate 0.5s ease-in-out;
+        }
+        
+        /* Efek confetti */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #fdbb2d;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="brand">
+        <h1>MEMORY CARDS</h1>
+        <div class="by">BY BIMO</div>
+    </div>
+    
+    <div class="info-panel">
+        <div class="info-item">
+            <div class="info-label">GERAKAN</div>
+            <div id="moves" class="info-value">0</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">WAKTU</div>
+            <div id="timer" class="info-value">0s</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">SISA</div>
+            <div id="pairs-left" class="info-value">8</div>
+        </div>
+    </div>
+    
+    <div class="difficulty">
+        <button class="difficulty-btn active" data-level="easy">MUDAH</button>
+        <button class="difficulty-btn" data-level="medium">SEDANG</button>
+        <button class="difficulty-btn" data-level="hard">SULIT</button>
+    </div>
+    
+    <div class="game-container" id="game-container"></div>
+    
+    <div class="controls">
+        <button id="restart-btn"><i class="fas fa-redo"></i> MULAI ULANG</button>
+        <button id="hint-btn"><i class="fas fa-lightbulb"></i> BANTUAN</button>
+    </div>
+    
+    <div class="win-message" id="win-message">
+        <div class="win-content">
+            <h2>SELAMAT!</h2>
+            <p>Kamu menang dalam <span id="final-moves"></span> gerakan!</p>
+            <p>Waktu: <span id="final-time"></span></p>
+            <button id="play-again-btn"><i class="fas fa-play"></i> MAIN LAGI</button>
+        </div>
+    </div>
+    
+    <div class="footer">
+        &copy; 2023 Game By BIMO - All rights reserved
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const gameContainer = document.getElementById('game-container');
+            const movesDisplay = document.getElementById('moves');
+            const timerDisplay = document.getElementById('timer');
+            const pairsLeftDisplay = document.getElementById('pairs-left');
+            const restartBtn = document.getElementById('restart-btn');
+            const hintBtn = document.getElementById('hint-btn');
+            const winMessage = document.getElementById('win-message');
+            const finalMoves = document.getElementById('final-moves');
+            const finalTime = document.getElementById('final-time');
+            const playAgainBtn = document.getElementById('play-again-btn');
+            const difficultyButtons = document.querySelectorAll('.difficulty-btn');
+            
+            let moves = 0;
+            let pairsLeft = 8;
+            let canFlip = true;
+            let firstCard = null;
+            let secondCard = null;
+            let matchedPairs = 0;
+            let gameTimer = 0;
+            let timerInterval = null;
+            let currentDifficulty = 'easy';
+            
+            // Emoji untuk kartu (8 pasang)
+            const emojis = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼'];
+            
+            // Inisialisasi game
+            function initGame() {
+                gameContainer.innerHTML = '';
+                moves = 0;
+                pairsLeft = 8;
+                matchedPairs = 0;
+                gameTimer = 0;
+                movesDisplay.textContent = moves;
+                pairsLeftDisplay.textContent = pairsLeft;
+                timerDisplay.textContent = '0s';
+                
+                // Hentikan timer sebelumnya jika ada
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                }
+                
+                // Mulai timer baru
+                timerInterval = setInterval(() => {
+                    gameTimer++;
+                    timerDisplay.textContent = `${gameTimer}s`;
+                }, 1000);
+                
+                // Duplikat dan acak emoji
+                const cardEmojis = [...emojis, ...emojis];
+                shuffleArray(cardEmojis);
+                
+                // Buat kartu
+                cardEmojis.forEach(emoji => {
+                    const card = document.createElement('div');
+                    card.classList.add('card');
+                    
+                    const cardFront = document.createElement('div');
+                    cardFront.classList.add('card-front');
+                    cardFront.textContent = emoji;
+                    
+                    const cardBack = document.createElement('div');
+                    cardBack.classList.add('card-back');
+                    
+                    card.appendChild(cardFront);
+                    card.appendChild(cardBack);
+                    
+                    card.addEventListener('click', () => flipCard(card, emoji));
+                    gameContainer.appendChild(card);
+                });
+                
+                // Sesuaikan kesulitan
+                applyDifficulty();
+            }
+            
+            // Terapkan pengaturan kesulitan
+            function applyDifficulty() {
+                const cards = document.querySelectorAll('.card');
+                
+                // Reset semua kelas kesulitan
+                gameContainer.classList.remove('easy', 'medium', 'hard');
+                
+                // Terapkan kelas kesulitan
+                gameContainer.classList.add(currentDifficulty);
+                
+                // Sesuaikan grid berdasarkan kesulitan
+                if (currentDifficulty === 'easy') {
+                    gameContainer.style.gridTemplateColumns = 'repeat(4, 1fr)';
+                    pairsLeft = 8;
+                    pairsLeftDisplay.textContent = pairsLeft;
+                } else if (currentDifficulty === 'medium') {
+                    gameContainer.style.gridTemplateColumns = 'repeat(4, 1fr)';
+                    pairsLeft = 8;
+                    pairsLeftDisplay.textContent = pairsLeft;
+                } else if (currentDifficulty === 'hard') {
+                    gameContainer.style.gridTemplateColumns = 'repeat(4, 1fr)';
+                    pairsLeft = 8;
+                    pairsLeftDisplay.textContent = pairsLeft;
+                }
+            }
+            
+            // Acak array
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+            
+            // Balik kartu
+            function flipCard(card, emoji) {
+                if (!canFlip || card === firstCard || card.classList.contains('flipped')) return;
+                
+                card.classList.add('flipped');
+                
+                if (!firstCard) {
+                    // Kartu pertama yang dipilih
+                    firstCard = card;
+                } else {
+                    // Kartu kedua yang dipilih
+                    secondCard = card;
+                    canFlip = false;
+                    
+                    // Periksa apakah cocok
+                    setTimeout(checkMatch, 500);
+                    
+                    // Tambah gerakan
+                    moves++;
+                    movesDisplay.textContent = moves;
+                }
+            }
+            
+            // Periksa kecocokan kartu
+            function checkMatch() {
+                const firstEmoji = firstCard.querySelector('.card-front').textContent;
+                const secondEmoji = secondCard.querySelector('.card-front').textContent;
+                
+                if (firstEmoji === secondEmoji) {
+                    // Cocok
+                    firstCard.classList.add('matched');
+                    secondCard.classList.add('matched');
+                    
+                    matchedPairs++;
+                    pairsLeft--;
+                    pairsLeftDisplay.textContent = pairsLeft;
+                    
+                    // Periksa apakah game selesai
+                    if (matchedPairs === 8) {
+                        clearInterval(timerInterval);
+                        setTimeout(showWinMessage, 700);
+                    }
+                } else {
+                    // Tidak cocok, balik kembali
+                    firstCard.classList.remove('flipped');
+                    secondCard.classList.remove('flipped');
+                }
+                
+                // Reset untuk giliran berikutnya
+                resetTurn();
+            }
+            
+            // Reset giliran
+            function resetTurn() {
+                [firstCard, secondCard] = [null, null];
+                canFlip = true;
+            }
+            
+            // Tampilkan pesan kemenangan
+            function showWinMessage() {
+                finalMoves.textContent = moves;
+                finalTime.textContent = `${gameTimer} detik`;
+                winMessage.classList.add('show');
+                
+                // Tambahkan efek konfeti
+                createConfetti();
+            }
+            
+            // Buat efek konfeti
+            function createConfetti() {
+                const colors = ['#fdbb2d', '#1a2a6c', '#b21f1f', '#ffffff'];
+                
+                for (let i = 0; i < 50; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = -20 + 'px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.width = (5 + Math.random() * 10) + 'px';
+                    confetti.style.height = (5 + Math.random() * 10) + 'px';
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    
+                    document.body.appendChild(confetti);
+                    
+                    // Animasi jatuh
+                    const animation = confetti.animate([
+                        { top: '-20px', left: confetti.style.left },
+                        { top: '100vh', left: parseFloat(confetti.style.left) + (Math.random() * 200 - 100) + 'px' }
+                    ], {
+                        duration: 1000 + Math.random() * 3000,
+                        easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+                    });
+                    
+                    animation.onfinish = () => {
+                        confetti.remove();
+                    };
+                }
+            }
+            
+            // Beri petunjuk (bantuan)
+            function giveHint() {
+                if (!canFlip) return;
+                
+                const unflippedCards = Array.from(gameContainer.querySelectorAll('.card:not(.flipped)'));
+                if (unflippedCards.length < 2) return;
+                
+                // Cari pasangan yang cocok
+                const emojiCount = {};
+                unflippedCards.forEach(card => {
+                    const emoji = card.querySelector('.card-front').textContent;
+                    emojiCount[emoji] = (emojiCount[emoji] || 0) + 1;
+                });
+                
+                // Temukan emoji yang memiliki pasangan
+                let hintEmoji = null;
+                for (const [emoji, count] of Object.entries(emojiCount)) {
+                    if (count >= 2) {
+                        hintEmoji = emoji;
+                        break;
+                    }
+                }
+                
+                if (hintEmoji) {
+                    // Tampilkan kartu dengan emoji tersebut sebentar
+                    const hintCards = unflippedCards.filter(card => 
+                        card.querySelector('.card-front').textContent === hintEmoji
+                    );
+                    
+                    hintCards.forEach(card => {
+                        card.classList.add('flipped');
+                    });
+                    
+                    setTimeout(() => {
+                        hintCards.forEach(card => {
+                            card.classList.remove('flipped');
+                        });
+                    }, 1000);
+                }
+            }
+            
+            // Event listeners untuk tombol
+            restartBtn.addEventListener('click', initGame);
+            hintBtn.addEventListener('click', giveHint);
+            playAgainBtn.addEventListener('click', () => {
+                winMessage.classList.remove('show');
+                initGame();
+            });
+            
+            // Event listeners untuk tombol kesulitan
+            difficultyButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    difficultyButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    currentDifficulty = button.dataset.level;
+                    initGame();
+                });
+            });
+            
+            // Mulai game
+            initGame();
+        });
+    </script>
+</body>
+</html>
